@@ -4,12 +4,14 @@ use App\Http\Controllers\Api\ApiTokenController;
 use App\Http\Controllers\Api\FeedController;
 use App\Http\Controllers\Api\OpenAIKeyController;
 use App\Http\Controllers\Api\ProductRecommendationsController;
+use App\Http\Middleware\Subscribed;
 use Illuminate\Support\Facades\Route;
+use Laravel\Cashier\Http\Controllers\WebhookController;
 
 Route::post('tokens/issue', [ApiTokenController::class, 'issue']);
 
-Route::middleware('auth:sanctum')->group(function () {
-    Route::get(
+Route::middleware(['auth:sanctum', Subscribed::class])->group(function () {
+    Route::post(
         'products/{product:external_id}/recommendations',
         ProductRecommendationsController::class
     )->middleware('throttle:60,1');
@@ -28,3 +30,6 @@ Route::middleware('auth:sanctum')->group(function () {
     // Feed validation (fetch + parse a few entries).
     Route::post('/feed-url/validate', [FeedController::class, 'validateUrl']);
 });
+
+Route::post('/stripe/webhook', [WebhookController::class, 'handleWebhook'])
+    ->name('cashier.webhook');

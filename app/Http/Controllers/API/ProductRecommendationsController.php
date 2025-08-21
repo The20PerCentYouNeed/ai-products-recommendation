@@ -18,8 +18,9 @@ class ProductRecommendationsController extends Controller
 
         $results = RecommendationService::forProduct(
             $product,
+            $request->user()->id,
             $request->input('limit', 6),
-            $request->validated()
+            $request->validated(),
         );
 
         return ProductResource::collection($results);
